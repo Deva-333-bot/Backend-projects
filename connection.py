@@ -1,22 +1,35 @@
-from sqlalchemy import create_engine
+
+# database.py
+from sqlalchemy import create_engine, Column, Integer, String, Float
+from sqlalchemy.ext.declarative import declarative_base
 from sqlalchemy.orm import sessionmaker
-from model import BASE
 
-uri: str = 'sqlite:///todo_app.db'
+# ---- PostgreSQL Database URL ----
+# Replace username, password, host, port, and database name
+DATABASE_URL = "postgresql+psycopg2://postgres:deva@localhost:5433/to_do_db"
 
-engine = create_engine(uri)
-session = sessionmaker(
-    bind=engine
-)
-db_session = session()
+# ---- SQLAlchemy Engine ----
+engine = create_engine(DATABASE_URL)
 
-# bind the database
-BASE.metadata.create_all(bind=engine)
+# ---- Session ----
+SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
 
-# try to test my connection
-try:
-    connection = engine.connect()
-    connection.close()
-    print('Ping!! connected successfully')
-except Exception as e:
-    print(e)
+# ---- Base ----
+Base = declarative_base()
+
+# ---- Table Model ----
+class Item(Base):
+    __tablename__ = "items"
+    id = Column(Integer, primary_key=True, index=True)
+    name = Column(String, index=True)
+    price = Column(Float)
+    description = Column(String)
+
+# ✅ New User model
+class User(Base):
+    __tablename__ = "users"
+    id = Column(Integer, primary_key=True, index=True)
+    username = Column(String, unique=True, index=True)
+    hashed_password = Column(String)
+    
+ 
